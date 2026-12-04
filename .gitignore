@@ -1,0 +1,35 @@
+# dependencies
+/node_modules
+
+# next.js / opennext / wrangler build output
+/.next/
+/out/
+/build
+/.open-next/
+/.wrangler/
+next-env.d.ts
+*.tsbuildinfo
+
+# env & secrets (only the example is committed)
+.env*
+.dev.vars*
+!.env.example
+!.dev.vars.example
+*.pem
+
+# local scratch
+/tmp/
+/coverage
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+bun-debug.log*
+
+# os / editors
+.DS_Store
+.vercel
+
+# Staging secrets bundle for `wrangler secret bulk`
+staging-secrets.json

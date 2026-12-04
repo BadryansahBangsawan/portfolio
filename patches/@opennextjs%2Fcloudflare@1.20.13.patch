@@ -1,0 +1,84 @@
+diff --git a/node_modules/@opennextjs/cloudflare/.bun-tag-e09608e2b06a624e b/.bun-tag-e09608e2b06a624e
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/dist/cli/build/patches/plugins/instrumentation.js b/dist/cli/build/patches/plugins/instrumentation.js
+index 5848543b789719b91df85130caa0a571c9a0544f..87fe264d0bece55fa9beaf8f5dbed23644f66b69 100644
+--- a/dist/cli/build/patches/plugins/instrumentation.js
++++ b/dist/cli/build/patches/plugins/instrumentation.js
+@@ -65,7 +65,7 @@ rule:
+       stopBy: end
+       has: { field: name, pattern: getInstrumentationModule }
+ fix: |-
+-      cachedInstrumentationModule = ${builtInstrumentationPath ? `require('${builtInstrumentationPath}')` : "null"};
++      cachedInstrumentationModule = ${builtInstrumentationPath ? `require(${JSON.stringify(builtInstrumentationPath)})` : "null"};
+ `;
+ }
+ export function getNext15Rule(builtInstrumentationPath) {
+@@ -78,7 +78,7 @@ export function getNext15Rule(builtInstrumentationPath) {
+ 
+     fix:
+       async loadInstrumentationModule() {
+-        this.instrumentation = ${builtInstrumentationPath ? `require('${builtInstrumentationPath}')` : "null"};
++        this.instrumentation = ${builtInstrumentationPath ? `require(${JSON.stringify(builtInstrumentationPath)})` : "null"};
+         return this.instrumentation;
+       }
+   `;
+@@ -95,7 +95,7 @@ export function getNext14Rule(builtInstrumentationPath) {
+     fix: |-
+         async $NAME() {
+           await super.prepareImpl();
+-          const instrumentationHook = ${builtInstrumentationPath ? `require('${builtInstrumentationPath}')` : "{}"};
++          const instrumentationHook = ${builtInstrumentationPath ? `require(${JSON.stringify(builtInstrumentationPath)})` : "{}"};
+           await (instrumentationHook.register == null ? void 0 : instrumentationHook.register.call(instrumentationHook));
+         }
+   `;
+diff --git a/dist/cli/build/patches/plugins/next-server.js b/dist/cli/build/patches/plugins/next-server.js
+index f57f2c9ffb356ee6eed19c61d623c8a461de2ef3..c6d1d0f058ab77365f96cb90015c5f0356299fac 100644
+--- a/dist/cli/build/patches/plugins/next-server.js
++++ b/dist/cli/build/patches/plugins/next-server.js
+@@ -77,7 +77,7 @@ rule:
+ 
+ fix: |-
+   const cacheHandler = null;
+-  CacheHandler = require('${normalizePath(handlerPath)}').default;
++  CacheHandler = require(${JSON.stringify(normalizePath(handlerPath))}).default;
+ `;
+ }
+ /**
+@@ -109,8 +109,8 @@ fix: |-
+     const handlersMapSymbol = Symbol.for('@next/cache-handlers-map');
+     const handlersSetSymbol = Symbol.for('@next/cache-handlers-set');
+     globalThis[handlersMapSymbol] = new Map();
+-    globalThis[handlersMapSymbol].set("default", require('${normalizePath(handlerPath)}').default);
+-    globalThis[handlersMapSymbol].set("remote", require('${normalizePath(handlerPath)}').default);
++    globalThis[handlersMapSymbol].set("default", require(${JSON.stringify(normalizePath(handlerPath))}).default);
++    globalThis[handlersMapSymbol].set("remote", require(${JSON.stringify(normalizePath(handlerPath))}).default);
+     globalThis[handlersSetSymbol] = new Set(globalThis[handlersMapSymbol].values());
+   }
+ `;
+diff --git a/dist/cli/build/patches/plugins/route-module.js b/dist/cli/build/patches/plugins/route-module.js
+index 5f962301ced69beec6fbae99884afdd7c02b0af5..3e159e0df538b851654655a5c0d2fe4c3fdcc437 100644
+--- a/dist/cli/build/patches/plugins/route-module.js
++++ b/dist/cli/build/patches/plugins/route-module.js
+@@ -53,7 +53,7 @@ rule:
+     stopBy: end
+ fix: |-
+   const $HANDLER_PATH = null;
+-  let $CACHE_HANDLER = require('${normalizePath(handlerPath)}').default;
++  let $CACHE_HANDLER = require(${JSON.stringify(normalizePath(handlerPath))}).default;
+ `;
+ }
+ /**
+diff --git a/dist/cli/build/patches/plugins/wrangler-external.js b/dist/cli/build/patches/plugins/wrangler-external.js
+index 6d6bb99f1c33678f1cecfdc28dff961e64e8bb30..a35fdde3a0a0c0dab950ed534a316fc78a159169 100644
+--- a/dist/cli/build/patches/plugins/wrangler-external.js
++++ b/dist/cli/build/patches/plugins/wrangler-external.js
+@@ -30,7 +30,7 @@ export function setWranglerExternal() {
+             });
+             build.onLoad({ filter: /.*/, namespace }, async ({ path }) => {
+                 return {
+-                    contents: `export * from '${path}';`,
++                    contents: `export * from ${JSON.stringify(path)};`,
+                 };
+             });
+         },

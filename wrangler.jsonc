@@ -1,0 +1,108 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Top level = production (the live domain). Deploy here only at cutover;
+  // day-to-day deploys go to env.staging (bun run deploy).
+  "name": "badryansahbangsawan-my-id",
+  // Custom entry: chat WebSockets → ChatRoom DO, everything else → OpenNext.
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "badryansahbangsawan-my-id",
+      "database_id": "943acecb-8eef-4751-9e82-9172d562001c",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "images": { "binding": "IMAGES" },
+  // Browser Rendering: screenshots of a repo's live site for its project cover.
+  "browser": { "binding": "BROWSER" },
+  // Hourly GitHub → draft projects import (worker/index.ts `scheduled`). Production only.
+  "triggers": { "crons": ["17 * * * *"] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
+      { "name": "STATUS_HUB", "class_name": "StatusHub" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ChatRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["StatusHub"] }
+  ],
+  "services": [
+    // Required by OpenNext (the worker calling itself).
+    { "binding": "WORKER_SELF_REFERENCE", "service": "badryansahbangsawan-my-id" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "badryansahbangsawan-media" }
+  ],
+  // Cloudflare Email Service (domain onboarded for sending).
+  "send_email": [{ "name": "EMAIL" }],
+  // Fixed-window limits per client key (IP or user id).
+  "ratelimits": [
+    { "name": "CONTACT_LIMITER", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } },
+    { "name": "AI_LIMITER", "namespace_id": "1002", "simple": { "limit": 12, "period": 60 } },
+    { "name": "CHAT_LIMITER", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
+    { "name": "ACTION_LIMITER", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "vars": {
+    "SITE_URL": "https://badryansahbangsawan.my.id",
+    "EMAIL_FROM": "noreply@badryansahbangsawan.my.id",
+    // Cloudflare account for the Web Analytics GraphQL query (not a secret).
+    "CF_ACCOUNT_ID": "affb450d746e53150028bb763b2f640c",
+    // Public Turnstile site key (this one is Cloudflare's always-pass test key).
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+  },
+  "env": {
+    // Separate worker on workers.dev. Bindings are not inherited by wrangler
+    // envs, so they are repeated; it shares D1/R2 with production until
+    // cutover (production still runs the old worker and database).
+    "staging": {
+      "name": "badryansahbangsawan-my-id-staging",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "badryansahbangsawan-my-id",
+          "database_id": "943acecb-8eef-4751-9e82-9172d562001c",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "images": { "binding": "IMAGES" },
+      "browser": { "binding": "BROWSER" },
+      // wrangler inherits `triggers`; staging shares production D1/R2, so it must not run the import cron.
+      "triggers": { "crons": [] },
+      "durable_objects": {
+        "bindings": [
+          { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
+          { "name": "STATUS_HUB", "class_name": "StatusHub" }
+        ]
+      },
+      "services": [
+        { "binding": "WORKER_SELF_REFERENCE", "service": "badryansahbangsawan-my-id-staging" }
+      ],
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "badryansahbangsawan-media" }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "ratelimits": [
+        { "name": "CONTACT_LIMITER", "namespace_id": "2001", "simple": { "limit": 3, "period": 60 } },
+        { "name": "AI_LIMITER", "namespace_id": "2002", "simple": { "limit": 12, "period": 60 } },
+        { "name": "CHAT_LIMITER", "namespace_id": "2003", "simple": { "limit": 10, "period": 60 } },
+        { "name": "ACTION_LIMITER", "namespace_id": "2004", "simple": { "limit": 60, "period": 60 } }
+      ],
+      "vars": {
+        "SITE_URL": "https://badryansahbangsawan-my-id-staging.badryansah99.workers.dev",
+        "EMAIL_FROM": "noreply@badryansahbangsawan.my.id",
+        "CF_ACCOUNT_ID": "affb450d746e53150028bb763b2f640c",
+        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "badryansahbangsawan-my-id",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy --env staging",
+    "deploy:production": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "lint": "eslint .",
+    "knip": "knip",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run knip && bun run build",
+    "test": "bun test tests",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p scripts && tsc --noEmit -p tests",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@opennextjs/cloudflare": "1.20.13",
+    "better-auth": "^1.7.13",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "gsap": "^3.15.0",
+    "lucide-react": "^1.61.0",
+    "mcp-handler": "^2.3.0",
+    "next": "16.4.3",
+    "next-intl": "^4.14.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10",
+    "remark-gfm": "^4",
+    "server-only": "^0.0.1",
+    "swr": "^2.5.1",
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/bun": "^1.4.4",
+    "@types/node": "^24",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.3",
+    "knip": "^6.50.0",
+    "postcss": "^8",
+    "tailwindcss": "^4.3.3",
+    "typescript": "5.9.3",
+    "wrangler": "^4.152.0"
+  },
+  "patchedDependencies": {
+    "@opennextjs/cloudflare@1.20.13": "patches/@opennextjs%2Fcloudflare@1.20.13.patch"
+  }
+}

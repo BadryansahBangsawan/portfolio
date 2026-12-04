@@ -1,0 +1,40 @@
+# Local secrets for `next dev` / `wrangler dev`. Copy to .dev.vars and fill in.
+# In production set each one with: bunx wrangler secret put <NAME>
+#
+# The production worker keeps the secrets of the previous deployment, and these
+# old names are read as fallbacks (src/lib/env.ts, src/server/integrations/ai.ts):
+#   NEXTAUTH_SECRET                  → BETTER_AUTH_SECRET
+#   GITHUB_READ_USER_TOKEN_PERSONAL  → GITHUB_TOKEN
+#   XAI_API_KEY + XAI_MODEL          → used for AI while OMNIROUTE_API_KEY is empty
+# BETTER_AUTH_URL falls back to the SITE_URL var; without TURNSTILE_SECRET_KEY the
+# contact form skips Turnstile (rate limiting still applies).
+
+# Auth (better-auth + Google OAuth). Redirect URI: <origin>/api/auth/callback/google
+BETTER_AUTH_SECRET=   # openssl rand -base64 32
+BETTER_AUTH_URL=http://localhost:3000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+ADMIN_EMAILS=         # comma-separated Google accounts allowed into /admin
+
+# Spotify now playing (top bar status, Home, Dashboard)
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REFRESH_TOKEN=
+
+# Dashboard integrations
+GITHUB_TOKEN=          # fine-grained token, read-only; without it the public calendar is parsed
+MONKEYTYPE_API_KEY=    # ApeKey from monkeytype.com → Account settings
+
+# Contact form spam protection (Turnstile). The test secret below always passes.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Smart Talk + chat @cs bot: OmniRoute (any OpenAI-compatible gateway)
+OMNIROUTE_BASE_URL=https://9router.badry.engineer/v1
+OMNIROUTE_MODEL=AI-PORTOFOLIO
+OMNIROUTE_API_KEY=
+
+# Admin Overview traffic: Cloudflare Web Analytics (GraphQL). Token scope: Account → Account Analytics: Read
+CF_ANALYTICS_TOKEN=
+CF_WEB_ANALYTICS_SITE_TAG=
+# Public beacon token (Web Analytics → Manage site → JS snippet), optional if auto-injected
+CF_BEACON_TOKEN=

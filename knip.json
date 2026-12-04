@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["open-next.config.ts", "scripts/*.ts", "tests/*.ts"],
+  "ignoreExportsUsedInFile": true
+}
